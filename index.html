@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZenTask // The Retro Neo-Brutalist Task Console</title>
+  <meta name="description"
+    content="A highly functional, retro-modern, neo-brutalist task manager with custom digital synthesis audio, gamification XP levels, and tactile response.">
+
+  <!-- Preconnecting Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Space+Grotesk:wght@400;500;700&display=swap"
+    rel="stylesheet">
+
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+  <!-- Level Up Overlay Alert (Neo-Brutalist Modal) -->
+  <div id="level-up-toast" class="level-up-toast hidden">
+    <div class="toast-content">
+      <div class="toast-badge">🎉 LEVEL UP!</div>
+      <h2>YOU REACHED LEVEL <span id="toast-level-val">2</span></h2>
+      <p>Keep smashing your targets, rockstar!</p>
+      <button class="btn btn-primary" onclick="closeLevelUpToast()">Radical!</button>
+    </div>
+  </div>
+
+  <!-- App Wrapper Grid -->
+  <div class="app-container">
+
+    <!-- Top Header -->
+    <header class="app-header header-brutalist">
+      <div class="header-logo">
+        <span class="logo-icon">💾</span>
+        <h1>ZenTask</h1>
+        <span class="logo-sub">v1.0.0 // Task Console</span>
+      </div>
+
+      <!-- Top Widgets -->
+      <div class="header-widgets">
+        <!-- XP Progress Panel -->
+        <div class="xp-status-widget header-card">
+          <div class="xp-meta">
+            <span class="xp-level-badge">LVL <span id="profile-level">1</span></span>
+            <span class="xp-text"><span id="profile-xp">0</span> / <span id="profile-xp-needed">100</span> XP</span>
+          </div>
+          <div class="xp-bar-container">
+            <div class="xp-bar-fill" id="profile-xp-bar" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Live System Clock -->
+        <div class="clock-widget header-card">
+          <span class="clock-label">SYS_TIME</span>
+          <span class="clock-display" id="live-clock">00:00:00</span>
+        </div>
+
+        <!-- Mute/Sound Trigger Panel -->
+        <button id="sound-toggle-btn" class="sound-toggle-btn header-card btn-pressable" title="Toggle Synth Sound SFX">
+          <span id="sound-icon">🔊</span>
+          <span id="sound-text" class="sound-text">SOUNDS: ON</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace Area -->
+    <div class="workspace-layout">
+
+      <!-- LEFT SIDEBAR: Lists & Tape Decks -->
+      <aside class="sidebar-left sidebar-brutalist">
+        <div class="sidebar-section">
+          <div class="section-title-wrapper">
+            <h3>📟 TAPE DECKS</h3>
+            <span class="badge" id="total-lists-count">0</span>
+          </div>
+          <p class="section-subtitle">Organize tasks in retro tapes</p>
+
+          <!-- Category List Container -->
+          <div class="list-deck-container" id="category-lists">
+            <!-- Dynamically injected categories will go here -->
+          </div>
+
+          <button class="btn btn-success btn-full btn-pressable" id="open-add-list-modal">
+            <span>+</span> NEW TAPE DECK
+          </button>
+        </div>
+
+        <div class="sidebar-section spacer-top">
+          <h3>🕹️ STATS TERMINAL</h3>
+          <div class="terminal-stats-card">
+            <div class="stat-line">
+              <span class="stat-lbl">TOTAL_TASKS</span>
+              <span class="stat-val font-mono" id="stat-total">0</span>
+            </div>
+            <div class="stat-line">
+              <span class="stat-lbl">COMPLETED</span>
+              <span class="stat-val text-green font-mono" id="stat-completed">0</span>
+            </div>
+            <div class="stat-line">
+              <span class="stat-lbl">PENDING</span>
+              <span class="stat-val text-orange font-mono" id="stat-pending">0</span>
+            </div>
+            <div class="stat-line">
+              <span class="stat-lbl">COMPLETION</span>
+              <span class="stat-val font-mono" id="stat-percentage">0%</span>
+            </div>
+            <!-- Progress Bar -->
+            <div class="progress-bar-brutalist">
+              <div class="progress-bar-fill" id="stat-progress-bar" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- MIDDLE FEED: Task Input and Feed -->
+      <main class="feed-container">
+
+        <!-- Add Task Container -->
+        <section class="task-creator-section brutalist-card">
+          <div class="creator-header">
+            <h3>⚡ QUEUE NEW SYSTEM RUN</h3>
+          </div>
+
+          <form id="add-task-form" onsubmit="handleAddTask(event)">
+            <!-- Top Input Line -->
+            <div class="form-row flex-grow">
+              <input type="text" id="task-title-input" class="brutalist-input input-large"
+                placeholder="What task are we running today, captain?..." required>
+            </div>
+
+            <!-- Optional Description -->
+            <div class="form-row">
+              <textarea id="task-desc-input" class="brutalist-input textarea-small"
+                placeholder="Add descriptive variables (optional metadata)..." rows="2"></textarea>
+            </div>
+
+            <!-- Metadata Selection Grid -->
+            <div class="creator-metadata-grid">
+              <!-- Select Tape Deck (Category) -->
+              <div class="meta-field">
+                <label for="task-category-select">💾 CHOOSE DECK</label>
+                <select id="task-category-select" class="brutalist-select">
+                  <!-- Dynamic categories will populate here -->
+                </select>
+              </div>
+
+              <!-- Priority Selector -->
+              <div class="meta-field">
+                <label>🔥 PRIORITY</label>
+                <div class="priority-radio-group">
+                  <label class="priority-label priority-low">
+                    <input type="radio" name="priority" value="low" checked>
+                    <span>LOW</span>
+                  </label>
+                  <label class="priority-label priority-medium">
+                    <input type="radio" name="priority" value="medium">
+                    <span>MED</span>
+                  </label>
+                  <label class="priority-label priority-high">
+                    <input type="radio" name="priority" value="high">
+                    <span>HIGH</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Date & Time Selector -->
+              <div class="meta-field">
+                <label for="task-datetime-input">📅 RUN TIME (SCHEDULE)</label>
+                <input type="datetime-local" id="task-datetime-input" class="brutalist-input">
+              </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="form-submit-row">
+              <button type="submit" class="btn btn-primary btn-pressable font-bold" id="submit-task-btn">
+                💾 INJECT INTO SYSTEM MEMORY
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Task List Feed Container -->
+        <section class="task-feed-section">
+
+          <!-- Filter and Sort Header Bar -->
+          <div class="feed-filters brutalist-card">
+            <!-- Filter Actions -->
+            <div class="filter-group">
+              <button class="filter-tab active" data-filter="all">ALL DECKS</button>
+              <button class="filter-tab" data-filter="pending">PENDING</button>
+              <button class="filter-tab" data-filter="completed">COMPLETED</button>
+              <button class="filter-tab" data-filter="overdue">OVERDUE ⏰</button>
+            </div>
+
+            <!-- Sort and Search -->
+            <div class="search-sort-group">
+              <input type="text" id="search-input" class="brutalist-input input-small" placeholder="🔍 Find task...">
+              <select id="sort-select" class="brutalist-select select-small">
+                <option value="date-asc">📅 Time (Earliest First)</option>
+                <option value="date-desc">📅 Time (Latest First)</option>
+                <option value="priority-desc">🔥 Priority (High to Low)</option>
+                <option value="priority-asc">🔥 Priority (Low to High)</option>
+                <option value="alphabetical">🔤 Alphabetical (A-Z)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Dynamic Tasks List -->
+          <div class="tasks-wrapper" id="tasks-list">
+            <!-- Dynamic task cards will be rendered here -->
+
+            <!-- Empty State -->
+            <div class="empty-state brutalist-card hidden" id="empty-state">
+              <div class="empty-icon">📺</div>
+              <h4>NO ACTIVE DATA FLOWS</h4>
+              <p>System memory is clear. Complete all tasks, or add some new commands above!</p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- RIGHT SIDEBAR: Retro Synth & gamification console -->
+      <aside class="sidebar-right sidebar-brutalist">
+
+        <!-- Live Audio Synth Panel -->
+        <div class="sidebar-section">
+          <h3>🎹 8-BIT AUDIO SYNTH</h3>
+          <p class="section-subtitle">Synthesize vintage soundwaves</p>
+          <div class="synth-console brutalist-card">
+            <div class="synth-screen font-mono">
+              <div class="oscilloscope-sim" id="oscilloscope">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="synth-stats">OSC: TRIANGLE // FREQ: VAR</div>
+            </div>
+
+            <!-- Manual Synth Buttons -->
+            <div class="synth-pads">
+              <button class="synth-pad btn-pressable" data-note="C4" title="Note C4">C4</button>
+              <button class="synth-pad btn-pressable" data-note="E4" title="Note E4">E4</button>
+              <button class="synth-pad btn-pressable" data-note="G4" title="Note G4">G4</button>
+              <button class="synth-pad btn-pressable" data-note="C5" title="Note C5">C5</button>
+            </div>
+
+            <!-- Demo Sound Effects -->
+            <div class="sfx-deck">
+              <button class="btn btn-warning btn-small btn-pressable font-mono" id="btn-sfx-coin">🕹️ COIN</button>
+              <button class="btn btn-success btn-small btn-pressable font-mono" id="btn-sfx-complete">🎉 LEVEL</button>
+              <button class="btn btn-danger btn-small btn-pressable font-mono" id="btn-sfx-zap">⚡ ZAP</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 8-Bit Digital Tamagotchi/Pet Widget -->
+        <div class="sidebar-section spacer-top">
+          <h3>👾 SYSTEM COMPANION</h3>
+          <p class="section-subtitle">Your pet feeds on your completed tasks</p>
+          <div class="pet-console-card brutalist-card">
+            <div class="pet-screen">
+              <!-- Pixel Art Sprite Container -->
+              <div class="pet-sprite" id="pet-sprite">👾</div>
+              <div class="pet-bubble" id="pet-speech">"Ready to work, user!"</div>
+            </div>
+            <div class="pet-stats">
+              <div class="pet-stat-row">
+                <span>NAME:</span>
+                <span class="font-bold" id="pet-name">BYTE-Y</span>
+              </div>
+              <div class="pet-stat-row">
+                <span>STATUS:</span>
+                <span class="font-bold" id="pet-status">HAPPY</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Retro Instructions Info Card -->
+        <div class="sidebar-section spacer-top">
+          <div class="manual-card brutalist-card">
+            <div class="manual-header">📖 USER MANUAL</div>
+            <ul class="manual-list">
+              <li>Check off a task to gain <strong>+15 XP</strong> and feed Byte-y.</li>
+              <li>Setting priority helps Byte-y categorize your system flow.</li>
+              <li>Schedule dates to get <strong>RED</strong> warnings before tasks go critical!</li>
+            </ul>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+
+  <!-- MODAL: ADD CUSTOM DECK (CATEGORY) -->
+  <div class="modal-overlay hidden" id="add-list-modal">
+    <div class="brutalist-modal">
+      <div class="modal-header">
+        <h2>🛠️ FABRICATE NEW DECK</h2>
+        <button class="modal-close" id="close-list-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="create-list-form" onsubmit="handleCreateList(event)">
+          <div class="form-group">
+            <label for="list-name-input">Tape Deck Label</label>
+            <input type="text" id="list-name-input" class="brutalist-input" placeholder="e.g., Shopping, Work" required>
+          </div>
+          <div class="form-group">
+            <label for="list-emoji-input">Deck Identifier Emoji</label>
+            <select id="list-emoji-input" class="brutalist-select">
+              <option value="💾">💾 Floppy Disk</option>
+              <option value="🏢">🏢 Office Building</option>
+              <option value="🏠">🏠 House</option>
+              <option value="🛒">🛒 Shopping Cart</option>
+              <option value="🎮">🎮 Game Controller</option>
+              <option value="📚">📚 Books</option>
+              <option value="🍕">🍕 Pizza Slice</option>
+              <option value="🏋️">🏋️ Dumbbell</option>
+              <option value="✈️">✈️ Airplane</option>
+              <option value="🎧">🎧 Headphones</option>
+              <option value="🎨">🎨 Palette</option>
+              <option value="🚀">🚀 Rocket</option>
+            </select>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary btn-pressable" id="cancel-list-modal">ABORT</button>
+            <button type="submit" class="btn btn-success btn-pressable">INITIALIZE TAPE</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT TASK -->
+  <div class="modal-overlay hidden" id="edit-task-modal">
+    <div class="brutalist-modal">
+      <div class="modal-header">
+        <h2>✏️ RE-PROGRAM TASK PARAMS</h2>
+        <button class="modal-close" id="close-edit-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="edit-task-form" onsubmit="handleUpdateTask(event)">
+          <input type="hidden" id="edit-task-id">
+
+          <div class="form-group">
+            <label for="edit-title-input">Task Commands</label>
+            <input type="text" id="edit-title-input" class="brutalist-input" required>
+          </div>
+
+          <div class="form-group">
+            <label for="edit-desc-input">Description Variables</label>
+            <textarea id="edit-desc-input" class="brutalist-input" rows="3"></textarea>
+          </div>
+
+          <div class="form-row-grid">
+            <div class="form-group">
+              <label for="edit-category-select">Deck</label>
+              <select id="edit-category-select" class="brutalist-select">
+                <!-- Injected dynamically -->
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="edit-datetime-input">Schedule Run Time</label>
+              <input type="datetime-local" id="edit-datetime-input" class="brutalist-input">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Priority Tier</label>
+            <div class="priority-radio-group">
+              <label class="priority-label priority-low">
+                <input type="radio" name="edit-priority" value="low" id="edit-prio-low">
+                <span>LOW</span>
+              </label>
+              <label class="priority-label priority-medium">
+                <input type="radio" name="edit-priority" value="medium" id="edit-prio-medium">
+                <span>MED</span>
+              </label>
+              <label class="priority-label priority-high">
+                <input type="radio" name="edit-priority" value="high" id="edit-prio-high">
+                <span>HIGH</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary btn-pressable" id="cancel-edit-modal">ABORT</button>
+            <button type="submit" class="btn btn-primary btn-pressable">WRITE MEMORY</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main JavaScript File -->
+  <script src="app.js"></script>
+</body>
+
+</html>
